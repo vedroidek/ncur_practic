@@ -3,30 +3,20 @@
 #include <string.h>
 #include <time.h>
 #include <ncurses.h>
+#include "fields.h"
 #define WIDTH 48
 #define HEIGHT 24
 
 
-typedef struct {
-	int y_ax;
-	int x_ax;
-	char *content;
-} Field;
-
-void set_timestamp(Field *f, int color_pair_num, char* time);
+void* timestamp();
+int set_timestamp(Field_time *f, int color_pair_num);
+int print_date(Field_time *f);
+void print_border();
+void print_labels(Field_headers *f);
 
 
 int main(void) {
-
-    char outstr[32];
-    char outstr1[12];
     char* labels[4] = {"ARRIVED", "HOSPIT ", "ENDHOSP", " FREE  "};
-    time_t t;
-    struct tm *tmp;
-    t = time(NULL);
-    tmp = localtime(&t);
-    strftime(outstr, sizeof(outstr), " %x %A ", tmp);
-    strftime(outstr1, sizeof(outstr1), " %H:%M ", tmp);
 
     int y_axis;
 	int x_axis;
@@ -48,97 +38,105 @@ int main(void) {
     init_pair(2, 2, 0); // green on black
     init_pair(3, 3, 0); // yellow on black
     init_pair(4, 3, 0); // black on yellow
-    
-    attron(COLOR_PAIR(3));
-    box(stdscr, 0, 0); // borders
-    attroff(COLOR_PAIR(3));
 
+    int coordsXHead1 = 3;
+    int coordsXHead2 = 15;
+    int coordsXHead3 = 27;
+    int coordsXHead4 = 39;
 
-    int coordsXHead1 = 4;
-    int coordsXHead2 = 16;
-    int coordsXHead3 = 28;
-    int coordsXHead4 = 40;
+    Field_time curr_date = {0, 10, 0};
 
-	Field head1 = {3, coordsXHead1, labels[0]};
-    Field head2 = {3, coordsXHead2, labels[1]};
-    Field head3 = {3, coordsXHead3, labels[2]};
-    Field head4 = {3, coordsXHead4, labels[3]};
+	Field_headers head1 = {3, coordsXHead1, labels[0], 0};
+    Field_headers head2 = {3, coordsXHead2, labels[1], 0};
+    Field_headers head3 = {3, coordsXHead3, labels[2], 0};
+    Field_headers head4 = {3, coordsXHead4, labels[3], 0};
 
-    Field time1 = {4, coordsXHead1, ""};
-    Field time2 = {4, coordsXHead2, ""};
-    Field time3 = {4, coordsXHead3, ""};
-    Field time4 = {4, coordsXHead4, ""};
+    Field_time time1 = {4, coordsXHead1, 0};
+    Field_time time2 = {4, coordsXHead2, 0};
+    Field_time time3 = {4, coordsXHead3, 0};
+    Field_time time4 = {4, coordsXHead4, 0};
 
+    void* fieldsHeaderdsArr[4] = {&head1, &head2, &head3, &head4};
 
-    attron(COLOR_PAIR(2) | A_BOLD);
-    mvprintw(0, 10, "%s", outstr);
-    attroff(COLOR_PAIR(2) | A_BOLD);
-	
-	attron(COLOR_PAIR(1) | A_BOLD);
-    mvprintw(head1.y_ax, head1.x_ax, "%s", head1.content);
-    mvprintw(head2.y_ax, head2.x_ax, "%s", head2.content);
-    mvprintw(head3.y_ax, head3.x_ax, "%s", head3.content);
-    mvprintw(head4.y_ax, head4.x_ax, "%s", head4.content);
-	attroff(COLOR_PAIR(1) | A_BOLD);
-
+    print_border();
+    print_date(&curr_date);
+    for (int i=0; i<4; i++, print_labels(fieldsHeaderdsArr[i]));
 
     attron(COLOR_PAIR(2) | A_STANDOUT);
-    mvprintw(y_axis-3, 3, "Specify the input field: ");
-    char ch = getch();
-
-    while (ch != 'q') {
-
-        switch (ch)
-        {
-        case 'q':
-            break;
-        case 'a':
-            mvprintw(y_axis-2, 3, "For save press %c again: ", ch);
-            if (getch() != ch) break;
-            set_timestamp(&time1, 4, outstr1);
-            move(y_axis-2, 1);
-            clrtoeol();
-            break;
-        case 'h':
-            mvprintw(y_axis-2, 3, "For save press %c again: ", ch);
-            if (getch() != ch) break;
-            set_timestamp(&time2, 4, outstr1);
-            move(y_axis-2, 1);
-            clrtoeol();
-            break;
-        case 'e':
-            mvprintw(y_axis-2, 3, "For save press %c again: ", ch);
-            if (getch() != ch) break;
-            set_timestamp(&time3, 4, outstr1);
-            move(y_axis-2, 1);
-            clrtoeol();
-            break;
-        case 'f':
-            mvprintw(y_axis-2, 3, "For save press %c again: ", ch);
-            if (getch() != ch) break;
-            set_timestamp(&time4, 4, outstr1);
-            move(y_axis-2, 1);
-            clrtoeol();
-            break;
-        
-        default:
-            break;
+    mvprintw(y_axis-6, 3, "Specify the input field: ");
+    char ch;
+    do {
+        switch (ch) {
+            case 'a':
+                set_timestamp(&time1, 3);
+                break;
+            case 'h':
+                set_timestamp(&time2, 3);
+                break;
+            case 'e':
+                set_timestamp(&time3, 3);
+                break;
+            case 'f':
+                set_timestamp(&time4, 3);
+                break;
+            
+            default:
+                break;
         }
-        ch = getch();
-    }
-    
+        move(y_axis-5, 3);
+        clrtoeol();
+        if (ch == 'q' && time1.is_set && !time4.is_set) {
+            mvprintw(y_axis - 1, x_axis - 20, "Timeend is doesnt set.");
+        }
+    } while ((ch=getch()) != 'q');
+
     attroff(COLOR_PAIR(2) | A_STANDOUT);
 
 	refresh();
-
-    getch();
     endwin();
 
     return 0;
 }
 
-void set_timestamp(Field *f, int color_pair_num, char* time) {
+int set_timestamp(Field_time *f, int color_pair_num) {
+    char t[8];
+    strftime(t, sizeof(t), " %H:%M ", timestamp());
+
     attron(COLOR_PAIR(color_pair_num) | A_STANDOUT);
-    mvprintw(f->y_ax, f->x_ax, "%s", time);
+    mvprintw(f->y_ax, f->x_ax, "%s", t);
     attroff(COLOR_PAIR(color_pair_num) | A_STANDOUT);
+
+    f->is_set = 1;
+
+    return 1;
+}
+
+void print_border() {
+    attron(COLOR_PAIR(3));
+    box(stdscr, 0, 0); // borders
+    attroff(COLOR_PAIR(3));
+}
+
+int print_date(Field_time *f) {
+    char t[20];
+    strftime(t, sizeof(t), " %A %d.%m.%Y ", timestamp());
+    attron(COLOR_PAIR(2) | A_BOLD);
+    mvprintw(f->y_ax, f->x_ax, "%s", t);
+    attroff(COLOR_PAIR(2) | A_BOLD);
+
+    return 1;
+}
+
+void print_labels(Field_headers *f) {
+    attron(COLOR_PAIR(1) | A_BOLD);
+    mvprintw(f->y_ax, f->x_ax, "%s", f->content);
+	attroff(COLOR_PAIR(1) | A_BOLD);
+}
+
+void* timestamp() {
+    time_t t = time(NULL);
+    struct tm *tmp;
+    tmp = localtime(&t);
+
+    return tmp;
 }
