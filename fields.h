@@ -1,17 +1,18 @@
-#ifndef _FIELD_H_
-#define _FIELD_H_
+#include <stdint.h>
+#ifndef FIELD_H_
+#define FIELD_H_
 
 typedef struct {
-	int y_ax;
-	int x_ax;
-	char *content;
-	int is_set;
+	uint8_t y_ax;
+	uint8_t x_ax;
+	const char *content;
+	uint8_t is_set;
 } Field_headers;
 
 typedef struct {
-	int y_ax;
-	int x_ax;
-	int is_set;
+	uint8_t y_ax;
+	uint8_t x_ax;
+	uint8_t is_set;
 } Field_time;
 
-#endif /* _FIELD_H_ */
+#endif /* FIELD_H_ */

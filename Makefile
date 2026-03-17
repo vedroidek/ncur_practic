@@ -8,8 +8,8 @@ OBJ = main.o
 $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -o $(TARGET) $(OBJ) -lncurses
 
-$(OBJ): $(SRC)
-	$(CC) $(CFLAGS) -o $(OBJ) -c $(SRC) -lncurses
+main.o: main.c
+	$(CC) $(CFLAGS) -o main.o -c main.c
 
 clean:
 	rm -f $(TARGET) $(OBJ)
