@@ -41,6 +41,11 @@ int main(void) {
 	} else
 		start_color();
 
+    WINDOW* sw = subwin(stdscr, 10, x_axis-6, 12, 3);
+    box(sw, 0, 0);
+    wrefresh(sw);
+
+
     init_pair(COLOR_HEADER, 7, 4); // white on blue
     init_pair(COLOR_DATE, 2, 0); // green on black
     init_pair(COLOR_TIMESTAMP, 3, 0); // black on yellow
@@ -91,9 +96,6 @@ int main(void) {
     }
 
     attroff(COLOR_PAIR(2) | A_STANDOUT);
-
-    timeout(1000);
-    endwin();
 
     return 0;
 }

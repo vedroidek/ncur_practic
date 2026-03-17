@@ -11,5 +11,10 @@ void init_func(void) {
     keypad(stdscr, TRUE);
 }
 
+__attribute__((destructor))
+void end_func(void) {
+    endwin();
+}
+
 
 #endif /* INIT_H_ */
